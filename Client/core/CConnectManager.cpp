@@ -18,8 +18,7 @@ extern CCore*           g_pCore;
 
 
 static const char* const ServerListedWhite[] = {
-    "127.0.0.1:22003",
-    "127.0.0.1:22004",
+    "195.18.27.241:22267",
 };
 
 static bool IsServerWhitelisted(in_addr address, unsigned short port)

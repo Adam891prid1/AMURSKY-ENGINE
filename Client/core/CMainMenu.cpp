@@ -943,7 +943,7 @@ bool CMainMenu::OnQuickConnectButtonClick(CGUIElement* pElement, bool left)
             return true;
         }
 
-        g_pCore->GetCommands()->Execute("reconnect", "");
+        g_pCore->GetCommands()->Execute("connect", "195.18.27.241 22267");
     }
     else
     {
