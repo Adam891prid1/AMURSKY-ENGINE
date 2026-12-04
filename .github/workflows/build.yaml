@@ -16,11 +16,11 @@ jobs:
       matrix:
         platform: [win32, x64]
     name: windows-${{ matrix.platform }}
-    runs-on: windows-2022
+    runs-on: windows-2025-vs2026
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         id: cache-dxfiles
         with:
           path: utils/DXFiles
@@ -35,13 +35,6 @@ jobs:
         if: steps.cache-dxfiles.outputs.cache-hit != 'true'
         run: Expand-Archive -Path utils/DXFiles.zip -DestinationPath utils/DXFiles
         shell: powershell
-
-      - name: Restore vs2022
-        run: |
-          git fetch origin 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c
-          git checkout 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c -- README.md
-          git revert 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c --no-commit
-        shell: bash
 
       - name: Install CEF
         run: utils\premake5 install_cef
@@ -59,7 +52,7 @@ jobs:
       - name: Create build artifacts
         run: utils\premake5 compose_files
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: InstallFiles-${{ matrix.platform }}
           path: InstallFiles/
