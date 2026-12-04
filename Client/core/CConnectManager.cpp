@@ -16,6 +16,25 @@ using namespace std;
 static CConnectManager* g_pConnectManager = NULL;
 extern CCore*           g_pCore;
 
+
+static const char* const ServerListedWhite[] = {
+    "127.0.0.1:22003",
+    "127.0.0.1:22004",
+};
+
+static bool IsServerWhitelisted(in_addr address, unsigned short port)
+{
+    const SString endpoint("%s:%u", inet_ntoa(address),
+                           static_cast<unsigned int>(port));
+
+    for (const char* allowed : ServerListedWhite)
+    {
+        if (endpoint == allowed)
+            return true;
+    }
+
+    return false;
+}
 CConnectManager::CConnectManager()
 {
     g_pConnectManager = this;
@@ -115,6 +134,17 @@ bool CConnectManager::Connect(const char* szHost, unsigned short usPort, const c
     {
         SString strBuffer = _("Connecting failed. Invalid host provided!");
         CCore::GetSingleton().ShowMessageBox(_("Error") + _E("CC21"), strBuffer, MB_BUTTON_OK | MB_ICON_ERROR);  // Invalid host provided
+        return false;
+    }
+
+
+    if (!IsServerWhitelisted(m_Address, m_usPort))
+    {
+        CCore::GetSingleton().ShowMessageBox(
+            "AMURSKY ONLINE",
+            "This server is not on the allowed server list.",
+            MB_BUTTON_OK | MB_ICON_ERROR
+        );
         return false;
     }
 

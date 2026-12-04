@@ -33,16 +33,16 @@
 #define CORE_MTA_FADER_CREDITS   0.01f
 
 #define CORE_MTA_HOVER_SCALE  1.0f
-#define CORE_MTA_NORMAL_SCALE 0.6f
+#define CORE_MTA_NORMAL_SCALE 0.90f
 #define CORE_MTA_HOVER_ALPHA  1.0f
-#define CORE_MTA_NORMAL_ALPHA 0.6f
+#define CORE_MTA_NORMAL_ALPHA 0.80f
 
 #define CORE_MTA_HIDDEN_ALPHA   0.0f
 #define CORE_MTA_DISABLED_ALPHA 0.4f
 #define CORE_MTA_ENABLED_ALPHA  1.0f
 
-#define CORE_MTA_ANIMATION_TIME_IN  200
-#define CORE_MTA_ANIMATION_TIME_OUT 100
+#define CORE_MTA_ANIMATION_TIME_IN  180
+#define CORE_MTA_ANIMATION_TIME_OUT 220
 #define CORE_MTA_MOVE_ANIM_TIME     600
 
 #define CORE_MTA_STATIC_BG "cgui\\images\\background.png"
@@ -170,22 +170,18 @@ CMainMenu::CMainMenu(CGUI* pManager)
     m_pVersion->SetSize(CVector2D((32 / NATIVE_RES_X) * m_iMenuSizeX, (32 / NATIVE_RES_Y) * m_iMenuSizeY), false);
     m_pVersion->SetProperty("InheritsAlpha", "False");
 
-    float fBase = 0.613f;
-    float fGap = 0.043f;
+    float fBase = 0.600f;
+    float fGap = 0.075f;
     // Our disconnect item is shown/hidden dynamically, so we store it seperately
-    m_pDisconnect = CreateItem(MENU_ITEM_DISCONNECT, "menu_disconnect.png", CVector2D(0.168f, fBase + fGap * 0));
+    m_pDisconnect = CreateItem(MENU_ITEM_DISCONNECT, "menu_disconnect.png", CVector2D(0.375f, fBase + fGap * 0));
     m_pDisconnect->image->SetVisible(false);
 
     // Create the menu items
     // Filepath, Relative position, absolute native size
     // And the font for the graphics is ?
-    m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(0.168f, fBase + fGap * 0)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_BROWSE_SERVERS, "menu_browse_servers.png", CVector2D(0.168f, fBase + fGap * 1)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_HOST_GAME, "menu_host_game.png", CVector2D(0.168f, fBase + fGap * 2)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_MAP_EDITOR, "menu_map_editor.png", CVector2D(0.168f, fBase + fGap * 3)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(0.168f, fBase + fGap * 4)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_ABOUT, "menu_about.png", CVector2D(0.168f, fBase + fGap * 5)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(0.168f, fBase + fGap * 6)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(0.375f, fBase + fGap * 0)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(0.375f, fBase + fGap * 1)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(0.375f, fBase + fGap * 2)));
 
     // We store the position of the top item, and the second item.  These will be useful later
     float fFirstItemSize = m_menuItems.front()->image->GetSize(false).fY;
@@ -195,9 +191,9 @@ CMainMenu::CMainMenu(CGUI* pManager)
     m_iSecondItemCentre = (m_menuItems[1]->image)->GetPosition().fY + fSecondItemSize * 0.5f;
 
     // Store some mouse over bounding box positions
-    m_menuAX = (0.168f * m_iMenuSizeX) + m_iXOff;                                                            // Left side of the items
+    m_menuAX = (0.375f * m_iMenuSizeX) + m_iXOff;                                                            // Left side of the items
     m_menuAY = m_iFirstItemCentre - fFirstItemSize * (CORE_MTA_HOVER_SCALE / CORE_MTA_NORMAL_SCALE) * 0.5f;  // Top side of the items
-    m_menuBX = m_menuAX + ((390 / NATIVE_RES_X) * m_iMenuSizeX);  // Right side of the items. We add the longest picture (browse_servers)
+    m_menuBX = m_menuAX + ((320 / NATIVE_RES_X) * m_iMenuSizeX);  // Right side of the items. We add the longest picture (browse_servers)
     m_menuAY += BODGE_FACTOR_1;
 
     m_pMenuArea = reinterpret_cast<CGUIStaticImage*>(pManager->CreateStaticImage(m_pCanvas));
@@ -1166,44 +1162,10 @@ bool CMainMenu::SetItemHoverProgress(sMenuItem* pItem, float fProgress, bool bHo
 
 void CMainMenu::SetNewsHeadline(int iIndex, const SString& strHeadline, const SString& strDate, bool bIsNew)
 {
-    if (iIndex < 0 || iIndex > 2)
-        return;
-
-    m_pLatestNews->SetVisible(true);
-
-    // Headline
-    CGUILabel* pItem = m_pNewsItemLabels[iIndex];
-    CGUILabel* pItemShadow = m_pNewsItemShadowLabels[iIndex];
-    SColor     color = headlineColors[iIndex];
-    pItem->SetTextColor(color.R, color.G, color.B);
-    pItem->SetText(strHeadline);
-    pItemShadow->SetText(strHeadline);
-
-    // Switch font if it's too big
-    if (pItem->GetSize(false).fX < pItem->GetTextExtent())
-    {
-        const char* szFontName = "default-bold-small";
-        for (char i = 0; i < CORE_MTA_NEWS_ITEMS; i++)
-        {
-            // Try default-bold-small first, if that's too big use default-small
-            m_pNewsItemLabels[i]->SetFont(szFontName);
-            m_pNewsItemShadowLabels[i]->SetFont(szFontName);
-            if (strcmp(szFontName, "default-small") && (m_pNewsItemLabels[i]->GetSize(false).fX < m_pNewsItemLabels[i]->GetTextExtent()))
-            {
-                szFontName = "default-small";
-                i = -1;
-            }
-        }
-    }
-
-    // Set our Date labels
-    CGUILabel* pItemDate = m_pNewsItemDateLabels[iIndex];
-    pItemDate->SetText(strDate);
-
-    // 'NEW' sticker
-    CGUILabel* pNewLabel = m_pNewsItemNEWLabels[iIndex];
-    pNewLabel->SetVisible(bIsNew);
-    pNewLabel->SetPosition(CVector2D(pItem->GetPosition().fX + 4, pItem->GetPosition().fY - 4));
+    (void)iIndex;
+    (void)strHeadline;
+    (void)strDate;
+    (void)bIsNew;
 }
 
 void CMainMenu::ReloadNews()
