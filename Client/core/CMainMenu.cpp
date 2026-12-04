@@ -33,16 +33,16 @@
 #define CORE_MTA_FADER_CREDITS   0.01f
 
 #define CORE_MTA_HOVER_SCALE  1.0f
-#define CORE_MTA_NORMAL_SCALE 1.0f
+#define CORE_MTA_NORMAL_SCALE 0.90f
 #define CORE_MTA_HOVER_ALPHA  1.0f
-#define CORE_MTA_NORMAL_ALPHA 0.88f
+#define CORE_MTA_NORMAL_ALPHA 0.80f
 
 #define CORE_MTA_HIDDEN_ALPHA   0.0f
 #define CORE_MTA_DISABLED_ALPHA 0.4f
 #define CORE_MTA_ENABLED_ALPHA  1.0f
 
-#define CORE_MTA_ANIMATION_TIME_IN  200
-#define CORE_MTA_ANIMATION_TIME_OUT 100
+#define CORE_MTA_ANIMATION_TIME_IN  180
+#define CORE_MTA_ANIMATION_TIME_OUT 220
 #define CORE_MTA_MOVE_ANIM_TIME     600
 
 #define CORE_MTA_STATIC_BG "cgui\\images\\background.png"
@@ -555,7 +555,7 @@ void CMainMenu::Update()
             // Let's work out what the target progress should be by working out the time passed
             // Min of 0.5 progress fixes occasional graphical glitches
             float newProgress =
-                (*it)->animProgress - std::min(0.5f, ((float)ulTimePassed / CORE_MTA_ANIMATION_TIME_OUT) * (CORE_MTA_HOVER_ALPHA - CORE_MTA_NORMAL_ALPHA));
+                (*it)->animProgress - std::min(0.5f, ((float)ulTimePassed / CORE_MTA_ANIMATION_TIME_OUT));
             if (SetItemHoverProgress((*it), newProgress, false))
             {
                 std::set<sMenuItem*>::iterator itToErase = it++;
@@ -1115,7 +1115,7 @@ sMenuItem* CMainMenu::CreateItem(unsigned char menuType, const char* szFilename,
     iPosY = iPosY - (iSizeY / 2);
 
     pImage->SetParent(m_pCanvas);
-    pImage->SetPosition(CVector2D(iPosX, iPosY), false);
+    pImage->SetPosition(CVector2D(iPosX + ((vecNativeSize.fX / NATIVE_RES_X) * m_iMenuSizeX - iSizeX) * 0.5f, iPosY), false);
     pImage->SetSize(CVector2D(iSizeX, iSizeY), false);
     pImage->SetProperty("InheritsAlpha", "False");
     pImage->SetAlpha(CORE_MTA_NORMAL_ALPHA);
@@ -1149,7 +1149,7 @@ bool CMainMenu::SetItemHoverProgress(sMenuItem* pItem, float fProgress, bool bHo
     int iSizeY = (pItem->nativeSizeY / NATIVE_RES_Y) * m_iMenuSizeY * fTargetScale;
 
     // Aligned to the left horizontally, aligned to the centre vertically
-    int iPosX = pItem->drawPositionX;
+    int iPosX = pItem->drawPositionX + ((pItem->nativeSizeX / NATIVE_RES_X) * m_iMenuSizeX - iSizeX) * 0.5f;
     int iPosY = (pItem->drawPositionY) - (iSizeY * 0.5);
 
     pItem->image->SetPosition(CVector2D(iPosX, iPosY), false);
