@@ -142,9 +142,9 @@ bool Splash::CreateSplashWindow(HINSTANCE instance)
     // Calculate the position and size of the loading bar.
     m_barLastUpdate = hrc::now();
     m_barX = {};
-    m_barY = ScaleToDpi(197, dpi);
+    m_barY = ScaleToDpi(210, dpi);
     m_barWidth = m_width;
-    m_barHeight = ScaleToDpi(5, dpi) + 1;  // We add 1 pixel because scaling can cause the bar to be too small.
+    m_barHeight = ScaleToDpi(2, dpi) + 1;  // We add 1 pixel because scaling can cause the bar to be too small.
 
     m_windowClass = windowClass;
     m_window = window;
@@ -389,7 +389,7 @@ void Splash::Paint(HDC windowContext, bool drawBackground) const
  */
 void Splash::UpdateLoadingBar()
 {
-    constexpr int       PIXELS_PER_UPDATE = 3;
+    constexpr int       PIXELS_PER_UPDATE = 4;
     constexpr long long UPDATE_RATE_IN_MS = 16;
 
     const hrc::time_point now = hrc::now();
