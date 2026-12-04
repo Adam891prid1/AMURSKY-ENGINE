@@ -50,22 +50,6 @@ jobs:
           name: InstallFiles-${{ matrix.platform }}
           path: InstallFiles/
 
-  macOS:
-    name: macOS
-    runs-on: macOS-15
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Install MySQL
-        run: brew install mysql
-        continue-on-error: true
-
-      - name: Link MySQL
-        run: brew link --overwrite mysql
-
-      - name: Run Build
-        run: ./linux-build.sh
-
   linux:
     strategy:
       matrix:
