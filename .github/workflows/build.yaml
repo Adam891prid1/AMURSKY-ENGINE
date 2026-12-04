@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [win32, x64]
+        platform: [win32]
     name: windows-${{ matrix.platform }}
     runs-on: windows-2025-vs2026
     steps:
@@ -43,7 +43,7 @@ jobs:
         run: utils\premake5 install_data
 
       - name: Run Build
-        run: win-build.bat release ${{ matrix.platform }}
+        run: win-build.bat nightly ${{ matrix.platform }}
         shell: cmd
         env:
           DXSDK_DIR: './utils/DXFiles/'

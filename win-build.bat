@@ -26,6 +26,8 @@ set BUILD_PLATFORM=Win32
 rem Read configuration (1st parameter)
 IF /i [%1] == [Debug] (
     set BUILD_CONFIGURATION=Debug
+) ELSE IF /i [%1] == [Nightly] (
+    set BUILD_CONFIGURATION=Nightly
 ) ELSE IF /i [%1] == [Release] (
     set BUILD_CONFIGURATION=Release
 ) ELSE (
