@@ -41,8 +41,8 @@
 #define CORE_MTA_DISABLED_ALPHA 0.4f
 #define CORE_MTA_ENABLED_ALPHA  1.0f
 
-#define CORE_MTA_ANIMATION_TIME_IN  180
-#define CORE_MTA_ANIMATION_TIME_OUT 220
+#define CORE_MTA_ANIMATION_TIME_IN  130
+#define CORE_MTA_ANIMATION_TIME_OUT 100
 #define CORE_MTA_MOVE_ANIM_TIME     600
 
 #define CORE_MTA_STATIC_BG "cgui\\images\\background.png"
@@ -566,7 +566,7 @@ void CMainMenu::Update()
             // Let's work out what the target progress should be by working out the time passed
             // Min of 0.5 progress fixes occasional graphical glitchekal
             float newProgress =
-                (*it)->animProgress - std::min(0.5f, ((float)ulTimePassed / CORE_MTA_ANIMATION_TIME_OUT) * (CORE_MTA_HOVER_ALPHA - CORE_MTA_NORMAL_ALPHA));
+                (*it)->animProgress - std::min(0.5f, ((float)ulTimePassed / CORE_MTA_ANIMATION_TIME_OUT));
             if (SetItemHoverProgress((*it), newProgress, false))
             {
                 std::set<sMenuItem*>::iterator itToErase = it++;
@@ -1137,8 +1137,8 @@ bool CMainMenu::SetItemHoverProgress(sMenuItem* pItem, float fProgress, bool bHo
 
     pItem->animProgress = fProgress;
 
-    // Always use OutQuad for both hovering and unhovering, to avoid animation glitches.
-    fProgress = -fProgress * (fProgress - 2);
+    // Smoothstep interpolation for responsive hover animations.
+    fProgress = fProgress * fProgress * (3.0f - 2.0f * fProgress);
 
     // Work out the target scale
     float fTargetScale = (CORE_MTA_HOVER_SCALE - CORE_MTA_NORMAL_SCALE) * (fProgress) + CORE_MTA_NORMAL_SCALE;
