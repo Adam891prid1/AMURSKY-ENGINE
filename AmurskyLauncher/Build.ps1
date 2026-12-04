@@ -9,5 +9,5 @@ $refs = @('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Fo
 $compilerArgs = @('/nologo','/target:winexe','/platform:x86','/optimize+','/codepage:65001',('/out:'+(Join-Path $out 'AMURSKY ONLINE.exe')),('/win32icon:'+(Join-Path $root 'Client/launch/resource/mtaicon.ico')),('/resource:'+(Join-Path $PSScriptRoot 'public-key.xml')+',Amursky.PublicKey'))
 foreach ($r in $refs) { $compilerArgs += '/reference:'+$r }
 $compilerArgs += Join-Path $PSScriptRoot 'Launcher.cs'
-& $csc @args
+& $csc @compilerArgs
 if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
