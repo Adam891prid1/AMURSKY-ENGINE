@@ -45,10 +45,22 @@ jobs:
       - name: Create build artifacts
         run: utils\premake5 compose_files
 
-      - name: Build AMURSKY launcher
+      - name: Build MTA launcher
         if: matrix.platform == 'win32'
         shell: powershell
         run: ./AmurskyLauncher/Build.ps1
+
+      - name: Install development interface
+        if: matrix.platform == 'win32'
+        shell: powershell
+        run: |
+          $from = (Resolve-Path 'DevelopmentUI\MTA').Path
+          Get-ChildItem $from -Recurse -File | ForEach-Object {
+            $relative = $_.FullName.Substring($from.Length + 1)
+            $target = Join-Path 'InstallFiles\MTA' $relative
+            New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent) | Out-Null
+            Copy-Item $_.FullName $target -Force
+          }
 
       - uses: actions/upload-artifact@v6
         with:

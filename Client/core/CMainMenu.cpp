@@ -181,6 +181,7 @@ CMainMenu::CMainMenu(CGUI* pManager)
     // And the font for the graphics is ?
     int iMenuItemIndex = 0;
     m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(0.375f, fBase + fGap * iMenuItemIndex++)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_BROWSE_SERVERS, "menu_browse_servers.png", CVector2D(0.375f, fBase + fGap * iMenuItemIndex++)));
 
     // Only add Host Game and Map Editor if server folder exists
     if (DirectoryExists(CalcMTASAPath("server")))
@@ -936,7 +937,7 @@ bool CMainMenu::OnQuickConnectButtonClick(CGUIElement* pElement, bool left)
         }
 
         g_pCore->GetConnectManager()->SetQuickConnect(true);
-        g_pCore->GetCommands()->Execute("reconnect", "");
+        g_pCore->GetCommands()->Execute("connect", "127.0.0.1 22003");
     }
     else
     {

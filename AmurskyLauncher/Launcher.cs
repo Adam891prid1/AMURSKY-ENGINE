@@ -12,10 +12,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Globalization;
 
-[assembly: AssemblyTitle("AMURSKY ONLINE")]
-[assembly: AssemblyProduct("AMURSKY ENGINE")]
-[assembly: AssemblyDescription("AMURSKY ONLINE game launcher")]
-[assembly: AssemblyVersion("1.7.8.0")]
+[assembly: AssemblyTitle("MTA Launcher")]
+[assembly: AssemblyProduct("MTA Development Edition")]
+[assembly: AssemblyDescription("MTA development launcher")]
+[assembly: AssemblyVersion("1.7.9.0")]
 
 static class Program {
     [STAThread] static void Main() {
@@ -58,88 +58,372 @@ sealed class Launcher : Form {
     }
     // V8: interface only. Game launch and signed updater are unchanged.
     void V8BuildUi() {
-        Text = "AMURSKY ONLINE";
+        Text = "MTA Launcher";
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(1080,700);
+        ClientSize = new Size(1000,620);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.None;
         MaximizeBox = false;
-        BackColor = Color.FromArgb(16,17,19);
+        BackColor = Color.FromArgb(17,17,19);
         ForeColor = Color.White;
         Font = new Font("Segoe UI",10);
-        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        V8Round(this, 12);
-        Color sideColor = Color.FromArgb(22,24,27);
-        Color soft = Color.FromArgb(166,169,174);
-        Panel side = new Panel { BackColor=sideColor, Bounds=new Rectangle(0,0,200,700) };
-        Controls.Add(side);
-        Label badge=V8Label(side,"A",17,20,34,34,21,Color.FromArgb(20,21,23),true);
-        badge.BackColor=Color.White; badge.TextAlign=ContentAlignment.MiddleCenter; V8Round(badge,4);
-        V8Label(side,"AMURSKY\nONLINE",58,16,136,47,14,Color.White,true);
-        Button home=new Button(); V8Button(side,home,"⌂   Главная",16,84,168,42,true,false);
-        home.Click+=(a,b)=>{status.Text=busy?"Выполняется обновление...":"Главная страница клиента.";};
-        V8Line(side,16,132,168);
-        V8Link(side,"▤   Форум", "forum",144);
-        V8Link(side,"◈   Discord", "discord",185);
-        V8Link(side,"VK   ВКонтакте", "vk",226);
-        V8Link(side,"➤   Telegram", "telegram",267);
-        V8Line(side,16,316,168);
-        V8Link(side,"▣   Магазин", "shop",328);
-        V8Line(side,16,378,168);
-        V8Button(side,settings,"⚙   Настройки",16,390,168,42,false,false);
-        V8Button(side,check,"↻   Обновления",16,434,168,42,false,false);
-        V8Button(side,rollback,"↶   Откат версии",16,478,168,42,false,false);
-        V8Label(side,"AMURSKY ENGINE 1.7",20,594,176,25,9,soft,false);
-        V8Link(side,"◉   Поддержка","support",636);
+        DoubleBuffered = true;
 
-        Panel titlebar=new Panel {BackColor=BackColor, Bounds=new Rectangle(200,0,880,56)};
-        Controls.Add(titlebar);
-        Button min=new Button(), exit=new Button();
-        V8Button(titlebar,min,"−",805,4,34,34,false,false);
-        V8Button(titlebar,exit,"×",842,4,34,34,false,false);
-        min.TextAlign=exit.TextAlign=ContentAlignment.MiddleCenter;
-        min.Font=exit.Font=new Font("Segoe UI",15);
-        min.Click+=(a,b)=>WindowState=FormWindowState.Minimized;
-        exit.Click+=(a,b)=>Close();
-        bool dragging=false; Point mouseOrigin=Point.Empty, windowOrigin=Point.Empty;
-        titlebar.MouseDown+=(a,b)=>{if(b.Button==MouseButtons.Left){dragging=true;mouseOrigin=Cursor.Position;windowOrigin=Location;titlebar.Capture=true;}};
-        titlebar.MouseMove+=(a,b)=>{if(dragging){Point p=Cursor.Position;Location=new Point(windowOrigin.X+p.X-mouseOrigin.X,windowOrigin.Y+p.Y-mouseOrigin.Y);}};
-        titlebar.MouseUp+=(a,b)=>{dragging=false;titlebar.Capture=false;};
-        titlebar.MouseCaptureChanged+=(a,b)=>{if(!titlebar.Capture)dragging=false;};
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(
+            Application.ExecutablePath);
 
-        V8Surface hero=new V8Surface {Bounds=new Rectangle(224,56,832,356),BackColor=Color.FromArgb(25,29,32)};
-        Controls.Add(hero); V8Round(hero,8);
-        Image heroArt=V8LoadArt("hero.jpg");
-        hero.Paint+=(a,b)=>{
-            Graphics g=b.Graphics; g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            Rectangle r=hero.ClientRectangle;
-            using(var baseBrush=new System.Drawing.Drawing2D.LinearGradientBrush(r,Color.FromArgb(22,27,30),Color.FromArgb(37,43,47),0f))g.FillRectangle(baseBrush,r);
-            Rectangle art=new Rectangle(365,0,467,356);
-            if(heroArt!=null){V8Cover(g,heroArt,art);using(var fade=new System.Drawing.Drawing2D.LinearGradientBrush(art,Color.FromArgb(255,22,27,30),Color.FromArgb(10,22,27,30),0f))g.FillRectangle(fade,art);}
-            else {using(var f=new Font("Segoe UI",190,FontStyle.Bold,GraphicsUnit.Pixel))using(var br=new SolidBrush(Color.FromArgb(32,255,255,255)))g.DrawString("A",f,br,490,48);}
+        V8Round(this,10);
+
+        Color soft = Color.FromArgb(155,155,160);
+        Color surface = Color.FromArgb(29,29,32);
+        Color white = Color.FromArgb(245,245,245);
+
+        Panel side = new Panel {
+            BackColor=Color.FromArgb(22,22,24),
+            Bounds=new Rectangle(0,0,210,620)
         };
-        if(heroArt!=null)hero.Disposed+=(a,b)=>heroArt.Dispose();
-        V8Label(hero,"Твой город — твои правила",31,24,760,51,25,Color.White,true);
-        V8Label(hero,"Создай свою историю в AMURSKY ONLINE.\nВыбирай свой путь и играй вместе с друзьями.",32,81,390,53,10,soft,true);
-        V8Label(hero,"Сервер: 195.18.27.241:22267",32,133,385,29,10,soft,false);
-        V8Surface track=new V8Surface {Bounds=new Rectangle(32,226,320,4),BackColor=Color.FromArgb(56,60,63)};
-        hero.Controls.Add(track); V8Round(track,2);
-        track.Paint+=(a,b)=>{if(busy){int x=(Environment.TickCount & Int32.MaxValue)/12%400-80;using(var br=new SolidBrush(Color.White))b.Graphics.FillRectangle(br,x,0,80,4);}};
-        System.Windows.Forms.Timer anim=new System.Windows.Forms.Timer {Interval=25};
-        anim.Tick+=(a,b)=>track.Invalidate(); anim.Start();
-        FormClosed+=(a,b)=>anim.Dispose();
-        status.Bounds=new Rectangle(32,239,390,43); status.ForeColor=soft; status.BackColor=Color.Transparent;
-        status.Font=new Font("Segoe UI",9); status.AutoEllipsis=true; hero.Controls.Add(status);
-        V8Button(hero,play,"Подключиться к игре",32,288,238,43,true,true);
-        version.Bounds=new Rectangle(283,288,160,43);version.ForeColor=soft;version.BackColor=Color.Transparent;
-        version.TextAlign=ContentAlignment.MiddleLeft;hero.Controls.Add(version);
-        // The original updater controls the busy flag. This custom track is indeterminate.
+
+        Controls.Add(side);
+
+        V8Label(side,"MTA",20,22,170,45,29,white,true);
+        V8Label(side,"DEVELOPMENT EDITION",
+            22,69,185,24,8,soft,false);
+
+        V8Line(side,18,110,174);
+
+        Button home = new Button();
+
+        V8Button(side,home,"Главная",
+            16,128,178,42,true,false);
+
+        home.Click+=(a,b)=>RefreshState();
+
+        Button resources = new Button();
+
+        V8Button(side,resources,"Ресурсы сервера",
+            16,180,178,42,false,false);
+
+        resources.Click+=(a,b)=>DevOpen(
+            Path.Combine(DevServerDir(),
+            @"mods\deathmatch\resources"));
+
+        Button development = new Button();
+
+        V8Button(side,development,"Разработка",
+            16,228,178,42,false,false);
+
+        development.Click+=(a,b)=>DevOpen(
+            Path.GetFullPath(Path.Combine(
+            root,"..","Development")));
+
+        Button logs = new Button();
+
+        V8Button(side,logs,"Журнал сервера",
+            16,276,178,42,false,false);
+
+        logs.Click+=(a,b)=>DevShowLog();
+
+        Button clientFolder = new Button();
+
+        V8Button(side,clientFolder,"Файлы клиента",
+            16,324,178,42,false,false);
+
+        clientFolder.Click+=(a,b)=>DevOpen(root);
+
+        V8Line(side,18,388,174);
+
+        V8Button(side,settings,"Настройки",
+            16,405,178,42,false,false);
+
+        V8Button(side,check,"Обновления",
+            16,453,178,42,false,false);
+
+        V8Button(side,rollback,"Откат версии",
+            16,501,178,42,false,false);
+
+        V8Label(side,"MTA 1.7 / V9",
+            22,580,170,24,10,soft,false);
+
+        Panel titlebar = new Panel {
+            BackColor=BackColor,
+            Bounds=new Rectangle(210,0,790,52)
+        };
+
+        Controls.Add(titlebar);
+
+        V8Label(titlebar,"Рабочая среда",
+            24,12,400,30,12,soft,false);
+
+        Button min = new Button();
+        Button exit = new Button();
+
+        V8Button(titlebar,min,"-",
+            704,8,36,32,false,false);
+
+        V8Button(titlebar,exit,"×",
+            744,8,36,32,false,false);
+
+        min.TextAlign=ContentAlignment.MiddleCenter;
+        exit.TextAlign=ContentAlignment.MiddleCenter;
+
+        min.Click+=(a,b)=>
+            WindowState=FormWindowState.Minimized;
+
+        exit.Click+=(a,b)=>Close();
+
+        bool dragging=false;
+        Point mouseOrigin=Point.Empty;
+        Point windowOrigin=Point.Empty;
+
+        titlebar.MouseDown+=(a,b)=>{
+            if(b.Button==MouseButtons.Left){
+                dragging=true;
+                mouseOrigin=Cursor.Position;
+                windowOrigin=Location;
+                titlebar.Capture=true;
+            }
+        };
+
+        titlebar.MouseMove+=(a,b)=>{
+            if(dragging){
+                Point p=Cursor.Position;
+
+                Location=new Point(
+                    windowOrigin.X+p.X-mouseOrigin.X,
+                    windowOrigin.Y+p.Y-mouseOrigin.Y);
+            }
+        };
+
+        titlebar.MouseUp+=(a,b)=>{
+            dragging=false;
+            titlebar.Capture=false;
+        };
+
+        titlebar.MouseCaptureChanged+=(a,b)=>{
+            if(!titlebar.Capture)dragging=false;
+        };
+
+        V8Label(this,"Главная",
+            238,65,730,40,25,white,true);
+
+        V8Label(this,
+            "Разработка и тестирование модификаций",
+            240,109,730,28,11,soft,false);
+
+        Panel hero = new Panel {
+            BackColor=surface,
+            Bounds=new Rectangle(238,155,734,205)
+        };
+
+        Controls.Add(hero);
+        V8Round(hero,10);
+
+        V8Label(hero,"ИГРОВОЙ КЛИЕНТ",
+            24,18,500,24,9,soft,true);
+
+        V8Label(hero,"Multi Theft Auto",
+            24,47,680,55,29,white,true);
+
+        V8Label(hero,"San Andreas / 1.7",
+            26,104,660,30,12,soft,false);
+
+        V8Button(hero,play,"Запустить игру",
+            24,151,240,40,true,true);
+
+        version.Bounds=new Rectangle(290,151,350,40);
+        version.ForeColor=soft;
+        version.TextAlign=ContentAlignment.MiddleLeft;
+        version.BackColor=Color.Transparent;
+        hero.Controls.Add(version);
+
+        Panel server = new Panel {
+            BackColor=surface,
+            Bounds=new Rectangle(238,377,734,148)
+        };
+
+        Controls.Add(server);
+        V8Round(server,10);
+
+        V8Label(server,"Локальный сервер",
+            24,17,420,32,17,white,true);
+
+        V8Label(server,"127.0.0.1:22003",
+            25,53,400,25,11,soft,false);
+
+        Label serverState = V8Label(
+            server,"Проверка состояния",
+            475,22,235,30,11,soft,false);
+
+        serverState.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        Button startServer = new Button();
+        Button stopServer = new Button();
+        Button serverFiles = new Button();
+
+        V8Button(server,startServer,"Запустить сервер",
+            24,94,205,36,true,true);
+
+        V8Button(server,stopServer,"Остановка сервера",
+            241,94,205,36,true,false);
+
+        V8Button(server,serverFiles,"Открыть папку",
+            458,94,252,36,true,false);
+
+        stopServer.TextAlign =
+            ContentAlignment.MiddleCenter;
+
+        serverFiles.TextAlign =
+            ContentAlignment.MiddleCenter;
+
+        startServer.Click+=(a,b)=>DevStartServer();
+
+        stopServer.Click+=(a,b)=>{
+            MessageBox.Show(this,
+                "Для безопасной остановки введите shutdown "
+                +"в консоли запущенного сервера.",
+                "Остановка сервера",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        };
+
+        serverFiles.Click+=(a,b)=>
+            DevOpen(DevServerDir());
+
+        V8Label(this,"РАБОЧАЯ ПАПКА",
+            240,542,700,22,9,soft,true);
+
+        V8Label(this,"D:\\MTA_DEV",
+            240,563,700,24,11,white,false);
+
+        status.Bounds=new Rectangle(240,591,730,24);
+        status.ForeColor=soft;
+        status.Font=new Font("Segoe UI",9);
+        status.AutoEllipsis=true;
+
+        Controls.Add(status);
+
         progress.Visible=false;
 
-        V8Label(this,"НОВОСТИ ПРОЕКТА",224,438,832,35,16,Color.FromArgb(170,172,175),true);
-        V8Card(224,494,408,188,"news-1.jpg","AMURSKY ENGINE 1.7","Обновление игрового клиента","Фирменное меню и загрузочная заставка.","01");
-        V8Card(648,494,408,188,"news-2.jpg","GRAPHITE","Новый интерфейс","Единый графитовый стиль AMURSKY ONLINE.","02");
+        System.Windows.Forms.Timer monitor =
+            new System.Windows.Forms.Timer();
+
+        monitor.Interval=1500;
+
+        Action refreshServer=()=>{
+            bool running=DevServerRunning();
+
+            serverState.Text=running
+                ?"Сервер запущен"
+                :"Сервер выключен";
+
+            serverState.ForeColor=running
+                ?white:soft;
+
+            startServer.Enabled=
+                !running && File.Exists(DevServerExe());
+
+            stopServer.Enabled=running;
+        };
+
+        monitor.Tick+=(a,b)=>refreshServer();
+        monitor.Start();
+        refreshServer();
+
+        FormClosed+=(a,b)=>monitor.Dispose();
     }
+
+    string DevServerDir(){
+        return Path.GetFullPath(
+            Path.Combine(root,"..","Server","server"));
+    }
+
+    string DevServerExe(){
+        return Path.Combine(
+            DevServerDir(),"MTA Server64.exe");
+    }
+
+    bool DevServerRunning(){
+        string expected=DevServerExe();
+
+        foreach(Process p in Process.GetProcessesByName(
+            "MTA Server64")){
+
+            using(p){
+                try{
+                    if(String.Equals(
+                        p.MainModule.FileName,
+                        expected,
+                        StringComparison.OrdinalIgnoreCase)){
+                        return true;
+                    }
+                }catch{}
+            }
+        }
+
+        return false;
+    }
+
+    void DevStartServer(){
+        try{
+            if(DevServerRunning()){
+                status.Text="Сервер уже запущен.";
+                return;
+            }
+
+            if(!File.Exists(DevServerExe())){
+                throw new Exception(
+                    "Файл сервера не найден.");
+            }
+
+            Process.Start(new ProcessStartInfo(
+                DevServerExe()){
+                    WorkingDirectory=DevServerDir(),
+                    UseShellExecute=true
+                });
+
+            status.Text="Выполнен запуск сервера.";
+
+        }catch(Exception e){
+            MessageBox.Show(e.Message,
+                "Ошибка запуска сервера");
+        }
+    }
+
+    void DevOpen(string path){
+        try{
+            if(!Directory.Exists(path)){
+                throw new Exception("Папка не найдена: "+path);
+            }
+
+            Process.Start(new ProcessStartInfo(path){
+                UseShellExecute=true
+            });
+
+        }catch(Exception e){
+            MessageBox.Show(e.Message,"Ошибка");
+        }
+    }
+
+    void DevShowLog(){
+        try{
+            string path=Path.Combine(
+                DevServerDir(),
+                @"mods\deathmatch\logs\server.log");
+
+            if(!File.Exists(path)){
+                throw new Exception(
+                    "Журнал сервера пока отсутствует.");
+            }
+
+            Process.Start(new ProcessStartInfo(
+                "notepad.exe","\""+path+"\""));
+
+        }catch(Exception e){
+            MessageBox.Show(e.Message,"Журнал сервера");
+        }
+    }
+
     sealed class V8Surface : Panel {
         public V8Surface(){DoubleBuffered=true;ResizeRedraw=true;}
     }
@@ -222,7 +506,7 @@ sealed class Launcher : Form {
         if(!File.Exists(urlFile)){status.Text="Укажите адрес канала обновлений в настройках.";return;}
         busy=true; RefreshState(); progress.Visible=true; status.Text="Проверка подписанного обновления...";
         try {string u=File.ReadAllText(urlFile).Trim(); long current=ActiveVersion(); long installed=await Task.Run(()=>UpdateClient(u,current)); status.Text=installed>current?"Установлена сборка V"+installed:"Новых обновлений нет.";}
-        catch(Exception ex){status.Text="Обновление не установлено: "+ex.Message; MessageBox.Show(ex.Message,"Обновление AMURSKY",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+        catch(Exception ex){status.Text="Обновление не установлено: "+ex.Message; MessageBox.Show(ex.Message,"Обновление клиента",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
         finally {busy=false; progress.Visible=false; RefreshState();}
     }
     static Uri SecureUri(string u) { Uri v; if(!Uri.TryCreate(u,UriKind.Absolute,out v)||v.Scheme!=Uri.UriSchemeHttps||!String.IsNullOrEmpty(v.UserInfo))throw new Exception("Требуется HTTPS-адрес без логина и пароля.");return v; }
