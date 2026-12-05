@@ -7,7 +7,7 @@ jobs:
   windows:
     strategy:
       matrix:
-        platform: [win32, x64, arm64]
+        platform: [win32, x64]
     name: windows-${{ matrix.platform }}
     runs-on: windows-2025-vs2026
     steps:
@@ -45,21 +45,12 @@ jobs:
       - name: Create build artifacts
         run: utils\premake5 compose_files
 
+      - name: Build AMURSKY launcher
+        if: matrix.platform == 'win32'
+        shell: powershell
+        run: ./AmurskyLauncher/Build.ps1
+
       - uses: actions/upload-artifact@v6
         with:
           name: InstallFiles-${{ matrix.platform }}
           path: InstallFiles/
-
-  linux:
-    strategy:
-      matrix:
-        architecture: [x64, arm64]
-    name: linux-${{ matrix.architecture }}
-    runs-on: ubuntu-latest
-    container:
-      image: docker://ghcr.io/multitheftauto/mtasa-blue-build:latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Run Build
-        run: /docker-entrypoint.sh --arch=${{ matrix.architecture }}
