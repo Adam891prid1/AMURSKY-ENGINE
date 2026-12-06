@@ -45,11 +45,11 @@ namespace
     constexpr float kBorderlessSaturationMax = 2.0f;
     constexpr float kBorderlessSaturationDefault = 1.0f;
 
-    constexpr float kSettingsContentWidth = 760.0f;
-    constexpr float kSettingsBaseContentHeight = 560.0f;
+    constexpr float kSettingsContentWidth = 920.0f;
+    constexpr float kSettingsBaseContentHeight = 640.0f;
     constexpr float kSettingsWindowFrameHorizontal = 18.0f;  // 9px left + 9px right
     constexpr float kSettingsWindowFrameVertical = 22.0f;    // 20px top + 2px bottom
-    constexpr float kSettingsBottomButtonAreaHeight = 38.0f;
+    constexpr float kSettingsBottomButtonAreaHeight = 64.0f;
     constexpr float kPostFxCheckboxOffset = 24.0f;
     constexpr float kSettingsTabHorizontalPadding = 20.0f;
     constexpr float kSliderValueReserve = 80.0f;
@@ -534,6 +534,7 @@ void CSettings::CreateGUI()
         // Create window (with frame) if it will fit inside the screen resolution
         CGUIWindow* pWindow = reinterpret_cast<CGUIWindow*>(pManager->CreateWnd(NULL, _("SETTINGS")));
         pWindow->SetCloseButtonEnabled(true);
+        pWindow->SetAlpha(1.0f);
         pWindow->SetMovable(true);
         pWindow->SetPosition((resolution - windowSize) / 2);
         pWindow->SetSize(windowSize);
@@ -541,7 +542,7 @@ void CSettings::CreateGUI()
         pWindow->SetAlwaysOnTop(true);
         pWindow->BringToFront();
         m_pWindow = pWindow;
-        tabPanelPosition = CVector2D(0, 20);
+        tabPanelPosition = CVector2D(12, 28);
     }
     else
     {
@@ -563,7 +564,7 @@ void CSettings::CreateGUI()
     // Create the tab panel and necessary tabs
     m_pTabs = reinterpret_cast<CGUITabPanel*>(pManager->CreateTabPanel(m_pWindow));
     m_pTabs->SetPosition(tabPanelPosition);
-    const CVector2D tabPanelSize = CVector2D(contentSize.fX, std::max(0.0f, contentSize.fY - fBottomButtonAreaHeight));
+    const CVector2D tabPanelSize = CVector2D(std::max(0.0f, contentSize.fX - 24.0f), std::max(0.0f, contentSize.fY - fBottomButtonAreaHeight));
     m_pTabs->SetSize(tabPanelSize);
     m_pTabs->SetSelectionHandler(GUI_CALLBACK(&CSettings::OnTabChanged, this));
 
@@ -592,12 +593,14 @@ void CSettings::CreateGUI()
     // Create buttons
     //  OK button
     m_pButtonOK = reinterpret_cast<CGUIButton*>(pManager->CreateButton(m_pWindow, _("OK")));
-    m_pButtonOK->SetPosition(CVector2D(contentSize.fX * 0.5f, tabPanelSize.fY + tabPanelPosition.fY + 8));
+    m_pButtonOK->SetPosition(CVector2D(contentSize.fX - 162.0f, tabPanelSize.fY + tabPanelPosition.fY + 12));
+    m_pButtonOK->SetSize(CVector2D(150, 34));
     m_pButtonOK->SetZOrderingEnabled(false);
 
     //  Cancel button
     m_pButtonCancel = reinterpret_cast<CGUIButton*>(pManager->CreateButton(m_pWindow, _("Cancel")));
-    m_pButtonCancel->SetPosition(CVector2D(contentSize.fX * 0.78f, tabPanelSize.fY + tabPanelPosition.fY + 8));
+    m_pButtonCancel->SetPosition(CVector2D(contentSize.fX - 324.0f, tabPanelSize.fY + tabPanelPosition.fY + 12));
+    m_pButtonCancel->SetSize(CVector2D(150, 34));
     m_pButtonCancel->SetZOrderingEnabled(false);
 
     /**
@@ -863,7 +866,7 @@ void CSettings::CreateGUI()
      *    Multiplayer tab
      **/
     m_pLabelNick = reinterpret_cast<CGUILabel*>(pManager->CreateLabel(pTabMultiplayer, _("Nick:")));
-    m_pLabelNick->SetPosition(CVector2D(11, 13));
+    m_pLabelNick->SetPosition(CVector2D(24, 24));
     m_pLabelNick->GetPosition(vecTemp, false);
     m_pLabelNick->AutoSize(_("Nick:"));
     m_pLabelNick->GetSize(vecSize);
@@ -871,12 +874,12 @@ void CSettings::CreateGUI()
     // Nick edit
     m_pEditNick = reinterpret_cast<CGUIEdit*>(pManager->CreateEdit(pTabMultiplayer));
     m_pEditNick->SetPosition(CVector2D(vecSize.fX + vecTemp.fX + 50.0f, vecTemp.fY - 1.0f));
-    m_pEditNick->SetSize(CVector2D(178.0f, 24.0f));
+    m_pEditNick->SetSize(CVector2D(240.0f, 28.0f));
     m_pEditNick->SetMaxLength(MAX_PLAYER_NICK_LENGTH);
     m_pEditNick->SetTextAcceptedHandler(GUI_CALLBACK(&CSettings::OnOKButtonClick, this));
 
     m_pButtonGenerateNick = reinterpret_cast<CGUIButton*>(pManager->CreateButton(pTabMultiplayer));
-    m_pButtonGenerateNick->SetPosition(CVector2D(vecSize.fX + vecTemp.fX + 50.0f + 178.0f + 5.0f, vecTemp.fY - 1.0f), false);
+    m_pButtonGenerateNick->SetPosition(CVector2D(vecSize.fX + vecTemp.fX + 50.0f + 240.0f + 5.0f, vecTemp.fY - 1.0f), false);
     m_pButtonGenerateNick->SetSize(CVector2D(26.0f, 26.0f), false);
     m_pButtonGenerateNick->SetClickHandler(GUI_CALLBACK(&CSettings::OnNickButtonClick, this));
     m_pButtonGenerateNick->SetZOrderingEnabled(false);
@@ -893,51 +896,51 @@ void CSettings::CreateGUI()
     m_pSavePasswords->AutoSize(NULL, 20.0f);
 
     m_pAutoRefreshBrowser = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Auto-refresh server browser"), true));
-    m_pAutoRefreshBrowser->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pAutoRefreshBrowser->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pAutoRefreshBrowser->GetPosition(vecTemp, false);
     m_pAutoRefreshBrowser->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxAllowScreenUpload = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Allow screen upload"), true));
-    m_pCheckBoxAllowScreenUpload->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAllowScreenUpload->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAllowScreenUpload->GetPosition(vecTemp, false);
     m_pCheckBoxAllowScreenUpload->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxAllowExternalSounds = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Allow external sounds"), true));
-    m_pCheckBoxAllowExternalSounds->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAllowExternalSounds->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAllowExternalSounds->GetPosition(vecTemp, false);
     m_pCheckBoxAllowExternalSounds->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxAlwaysShowTransferBox = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Always show download window"), false));
-    m_pCheckBoxAlwaysShowTransferBox->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAlwaysShowTransferBox->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAlwaysShowTransferBox->GetPosition(vecTemp, false);
     m_pCheckBoxAlwaysShowTransferBox->AutoSize(nullptr, 20.0f);
 
     m_pCheckBoxAllowDiscordRPC =
         reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Allow connecting with Discord Rich Presence"), false));
-    m_pCheckBoxAllowDiscordRPC->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAllowDiscordRPC->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAllowDiscordRPC->GetPosition(vecTemp, false);
     m_pCheckBoxAllowDiscordRPC->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxAllowSteamClient = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Allow GTA:SA ingame status on Steam"), false));
-    m_pCheckBoxAllowSteamClient->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAllowSteamClient->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAllowSteamClient->GetPosition(vecTemp, false);
     m_pCheckBoxAllowSteamClient->AutoSize(NULL, 20.0f);
 
     // Enable camera photos getting saved to documents folder
     m_pPhotoSavingCheckbox = reinterpret_cast<CGUICheckBox*>(
         pManager->CreateCheckBox(pTabMultiplayer, _("Save photos taken by camera weapon to GTA San Andreas User Files folder"), true));
-    m_pPhotoSavingCheckbox->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pPhotoSavingCheckbox->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pPhotoSavingCheckbox->GetPosition(vecTemp, false);
     m_pPhotoSavingCheckbox->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxAskBeforeDisconnect =
         reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Ask before disconnecting from server using main menu"), true));
-    m_pCheckBoxAskBeforeDisconnect->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxAskBeforeDisconnect->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxAskBeforeDisconnect->GetPosition(vecTemp, false);
     m_pCheckBoxAskBeforeDisconnect->AutoSize(NULL, 20.0f);
 
     m_pCheckBoxCustomizedSAFiles = reinterpret_cast<CGUICheckBox*>(pManager->CreateCheckBox(pTabMultiplayer, _("Use customized GTA:SA files"), true));
-    m_pCheckBoxCustomizedSAFiles->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + 20.0f));
+    m_pCheckBoxCustomizedSAFiles->SetPosition(CVector2D(vecTemp.fX, vecTemp.fY + (contentSize.fY >= 620.0f ? 28.0f : 20.0f)));
     m_pCheckBoxCustomizedSAFiles->GetPosition(vecTemp, false);
     m_pCheckBoxCustomizedSAFiles->AutoSize(NULL, 20.0f);
 
