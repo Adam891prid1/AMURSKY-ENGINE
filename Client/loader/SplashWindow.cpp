@@ -120,7 +120,7 @@ bool Splash::CreateSplashWindow(HINSTANCE instance)
             return false;
     }
 
-    HWND window = CreateWindowExA(WS_EX_TOPMOST, windowClass.lpszClassName, "AMURSKY ONLINE", WS_POPUP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+    HWND window = CreateWindowExA(WS_EX_TOPMOST, windowClass.lpszClassName, "Multi Theft Auto", WS_POPUP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
                                   CW_USEDEFAULT, NULL, NULL, instance, NULL);
 
     if (window == nullptr)
@@ -132,8 +132,8 @@ bool Splash::CreateSplashWindow(HINSTANCE instance)
     // The source bitmap is 1000x500, but we render it at half size.
     SIZE monitorSize = GetPrimaryMonitorSize();
     UINT dpi = GetWindowDpi(window);
-    m_width = ScaleToDpi(500, dpi);
-    m_height = ScaleToDpi(250, dpi);
+    m_width = monitorSize.cx;
+    m_height = monitorSize.cy;
     int x = (monitorSize.cx - m_width) / 2;
     int y = (monitorSize.cy - m_height) / 2;
     MoveWindow(window, x, y, m_width, m_height, TRUE);
@@ -142,9 +142,9 @@ bool Splash::CreateSplashWindow(HINSTANCE instance)
     // Calculate the position and size of the loading bar.
     m_barLastUpdate = hrc::now();
     m_barX = {};
-    m_barY = ScaleToDpi(210, dpi);
-    m_barWidth = m_width;
-    m_barHeight = ScaleToDpi(2, dpi) + 1;  // We add 1 pixel because scaling can cause the bar to be too small.
+    m_barY = m_height * 58 / 100;
+    m_barWidth = m_width * 42 / 100;
+    m_barHeight = ScaleToDpi(7, dpi);  // We add 1 pixel because scaling can cause the bar to be too small.
 
     m_windowClass = windowClass;
     m_window = window;
@@ -258,7 +258,7 @@ bool Splash::CreateDeviceResources()
         if (!StretchBlt(barContext, 0, 0, m_barWidth, m_barHeight, sourceContext, 0, 0, source.bmWidth, source.bmHeight, SRCCOPY))
             break;
 
-        barRegion = CreateRectRgn(0, m_barY, m_width, m_barY + m_barHeight);
+        barRegion = CreateRectRgn((m_width - m_barWidth) / 2, m_barY, (m_width + m_barWidth) / 2, m_barY + m_barHeight);
         if (barRegion == nullptr)
             break;
 
@@ -378,10 +378,12 @@ void Splash::Paint(HDC windowContext, bool drawBackground) const
 
     SelectClipRgn(windowContext, m_barRegion);
 
-    if (m_barX > 0)
-        BitBlt(windowContext, 0, m_barY, m_width, m_height, m_barContext, m_width - m_barX, 0, SRCCOPY);
+    const int barLeft = (m_width - m_barWidth) / 2;
 
-    BitBlt(windowContext, m_barX, m_barY, m_width, m_height, m_barContext, 0, 0, SRCCOPY);
+    if (m_barX > 0)
+        BitBlt(windowContext, barLeft, m_barY, m_barX, m_barHeight, m_barContext, m_barWidth - m_barX, 0, SRCCOPY);
+
+    BitBlt(windowContext, barLeft + m_barX, m_barY, m_barWidth - m_barX, m_barHeight, m_barContext, 0, 0, SRCCOPY);
 }
 
 /**
@@ -402,13 +404,13 @@ void Splash::UpdateLoadingBar()
     m_barLastUpdate += std::chrono::milliseconds(numUpdates * UPDATE_RATE_IN_MS);
 
     const long long delta = static_cast<long long>(PIXELS_PER_UPDATE) * numUpdates;
-    if (m_width > 0)
-        m_barX = static_cast<int>((static_cast<long long>(m_barX) + delta) % m_width);
+    if (m_barWidth > 0)
+        m_barX = static_cast<int>((static_cast<long long>(m_barX) + delta) % m_barWidth);
     else
         m_barX = 0;
 
     // Only invalidate the loading bar region to avoid flickering.
-    RECT invalidate{0, m_barY, m_width, m_barY + m_barHeight};
+    RECT invalidate{(m_width - m_barWidth) / 2, m_barY, (m_width + m_barWidth) / 2, m_barY + m_barHeight};
     InvalidateRect(m_window, &invalidate, FALSE);
 }
 
